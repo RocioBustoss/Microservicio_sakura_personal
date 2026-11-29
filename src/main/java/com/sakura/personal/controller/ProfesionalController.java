@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.sakura.personal.client.ReservaDTO;
 import com.sakura.personal.client.ServicioDTO;
 import com.sakura.personal.client.SesionGuard;
+import com.sakura.personal.model.AccesoRequest;
 import com.sakura.personal.model.Ausencia;
 import com.sakura.personal.model.Profesional;
 import com.sakura.personal.model.Turno;
@@ -47,6 +48,18 @@ public class ProfesionalController {
 	public List<Profesional> gestion(@RequestHeader(value = "Authorization", required = false) String authorization) {
 		sesionGuard.exigirAdmin(authorization);
 		return profesionalService.listarTodos();
+	}
+
+	@GetMapping("/por-usuario/{usuarioId}")
+	public Profesional porUsuario(@PathVariable Long usuarioId) {
+		return profesionalService.buscarPorUsuario(usuarioId);
+	}
+
+	@PutMapping("/{id}/acceso")
+	public Profesional acceso(@RequestHeader(value = "Authorization", required = false) String authorization,
+			@PathVariable Long id, @Valid @RequestBody AccesoRequest datos) {
+		sesionGuard.exigirAdmin(authorization);
+		return profesionalService.vincularUsuario(id, datos.getUsuarioId());
 	}
 
 	@GetMapping("/{id}")

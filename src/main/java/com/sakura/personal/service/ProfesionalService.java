@@ -54,25 +54,51 @@ public class ProfesionalService {
 		return profesionalRepository.findAllByOrderByNombreAsc();
 	}
 
+	private void validarDatos(Profesional datos) {
+		if (datos.getNombre() == null || !datos.getNombre().matches(".*\\p{L}.*")) {
+			throw new ReglaNegocioException("El nombre debe incluir al menos una letra");
+		}
+		String telefono = datos.getTelefono() == null ? "" : datos.getTelefono().trim();
+		if (!telefono.matches("^(\\+?56)?\\s?9\\d{8}$|^\\d{9}$")) {
+			throw new ReglaNegocioException("Ingresa un teléfono válido (ej: +56912345678)");
+		}
+	}
+
 	public Profesional buscar(Long id) {
 		return profesionalRepository.findById(id)
 				.orElseThrow(() -> new RecursoNoEncontradoException("No existe el profesional"));
 	}
 
 	public Profesional crear(Profesional datos) {
+		validarDatos(datos);
 		datos.setId(null);
 		datos.setActivo(true);
 		return profesionalRepository.save(datos);
 	}
 
 	public Profesional actualizar(Long id, Profesional datos) {
+		validarDatos(datos);
 		Profesional actual = buscar(id);
 		actual.setNombre(datos.getNombre());
 		actual.setCorreo(datos.getCorreo());
 		actual.setTelefono(datos.getTelefono());
 		actual.setEspecialidad(datos.getEspecialidad());
 		actual.setActivo(datos.isActivo());
+		if (datos.getUsuarioId() != null) {
+			actual.setUsuarioId(datos.getUsuarioId());
+		}
 		return profesionalRepository.save(actual);
+	}
+
+	public Profesional vincularUsuario(Long id, Long usuarioId) {
+		Profesional actual = buscar(id);
+		actual.setUsuarioId(usuarioId);
+		return profesionalRepository.save(actual);
+	}
+
+	public Profesional buscarPorUsuario(Long usuarioId) {
+		return profesionalRepository.findByUsuarioId(usuarioId)
+				.orElseThrow(() -> new RecursoNoEncontradoException("No hay un profesional vinculado a esta cuenta"));
 	}
 
 	public void eliminar(Long id, String authorization) {

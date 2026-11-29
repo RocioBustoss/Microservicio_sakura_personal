@@ -47,4 +47,6 @@ public class Profesional {
 	@Column(nullable = false)
 	private boolean activo = true;
 
+	private Long usuarioId;
+
 }

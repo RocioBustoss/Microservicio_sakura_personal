@@ -46,7 +46,7 @@ class TurnoServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		profesionalBase = new Profesional(1L, "Sakura Haruno", "sakura@konoha.com", "+56912345678", "Medicina General", true);
+		profesionalBase = new Profesional(1L, "Sakura Haruno", "sakura@konoha.com", "+56912345678", "Medicina General", true, null);
 	}
 
 	@Nested

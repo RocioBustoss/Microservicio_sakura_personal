@@ -68,7 +68,7 @@ class ProfesionalServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		profesionalBase = new Profesional(1L, "Sakura Haruno", "sakura@konoha.com", "+56912345678", "Medicina General", true);
+		profesionalBase = new Profesional(1L, "Sakura Haruno", "sakura@konoha.com", "+56912345678", "Medicina General", true, null);
 	}
 
 	@Nested
@@ -127,10 +127,32 @@ class ProfesionalServiceTest {
 	class EscrituraProfesionalesTests {
 
 		@Test
+		@DisplayName("crear rechaza un nombre que solo tiene números")
+		void crear_NombreSoloNumeros_DebeLanzarExcepcion() {
+			Profesional input = new Profesional(null, "123", "ana@sakura.cl", "+56912345678", "Uñas", true, null);
+
+			assertThatThrownBy(() -> profesionalService.crear(input))
+					.isInstanceOf(ReglaNegocioException.class)
+					.hasMessage("El nombre debe incluir al menos una letra");
+			verify(profesionalRepository, never()).save(any());
+		}
+
+		@Test
+		@DisplayName("crear rechaza un teléfono que no es chileno")
+		void crear_TelefonoInvalido_DebeLanzarExcepcion() {
+			Profesional input = new Profesional(null, "Rocío Bustos", "rocio@sakura.cl", "123", "Manicure", true, null);
+
+			assertThatThrownBy(() -> profesionalService.crear(input))
+					.isInstanceOf(ReglaNegocioException.class)
+					.hasMessage("Ingresa un teléfono válido (ej: +56912345678)");
+			verify(profesionalRepository, never()).save(any());
+		}
+
+		@Test
 		@DisplayName("crear debe forzar id null, activo true y guardar")
 		void crear_DebeGuardarProfesionalConActivoTrue() {
-			Profesional input = new Profesional(100L, "Tsunade Senju", "tsunade@konoha.com", "+56999999999", "Sannin", false);
-			Profesional guardado = new Profesional(1L, "Tsunade Senju", "tsunade@konoha.com", "+56999999999", "Sannin", true);
+			Profesional input = new Profesional(100L, "Tsunade Senju", "tsunade@konoha.com", "+56999999999", "Sannin", false, null);
+			Profesional guardado = new Profesional(1L, "Tsunade Senju", "tsunade@konoha.com", "+56999999999", "Sannin", true, null);
 
 			when(profesionalRepository.save(any(Profesional.class))).thenReturn(guardado);
 
@@ -145,7 +167,7 @@ class ProfesionalServiceTest {
 		@Test
 		@DisplayName("actualizar debe actualizar datos y guardar cuando existe el profesional")
 		void actualizar_Existente_DebeModificarYGuardar() {
-			Profesional datosNuevos = new Profesional(null, "Sakura Uchiha", "sakura.u@konoha.com", "+56988888888", "Ninja Médico", false);
+			Profesional datosNuevos = new Profesional(null, "Sakura Uchiha", "sakura.u@konoha.com", "+56988888888", "Ninja Médico", false, null);
 
 			when(profesionalRepository.findById(1L)).thenReturn(Optional.of(profesionalBase));
 			when(profesionalRepository.save(any(Profesional.class))).thenAnswer(invocation -> invocation.getArgument(0));
